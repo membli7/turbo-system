@@ -20,6 +20,8 @@ def test_free_workflow() -> None:
     assert workflow.index("tests/iso.py join") < workflow.index("tests/hosted-boot.sh")
     assert "secrets.ISO_PASSPHRASE" in workflow
     assert "needs.build.outputs.digest" in workflow
+    assert "\n      RUNNER_ENVIRONMENT: " not in workflow
+    assert workflow.count("          RUNNER_ENVIRONMENT: ${{ runner.environment }}") == 4
 
 
 def test_capacity_guard() -> None:

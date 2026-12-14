@@ -27,8 +27,6 @@ jobs:
     if: github.event.repository.visibility == 'public' && github.ref == 'refs/heads/main' && github.repository == 'membli7/turbo-system'
     runs-on: ubuntu-24.04
     timeout-minutes: 310
-    env:
-      RUNNER_ENVIRONMENT: ${{ runner.environment }}
     outputs:
       digest: ${{ steps.pack.outputs.digest }}
     steps:
@@ -41,6 +39,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Measure free runner space
         env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
           RECLAIM: ${{ inputs.reclaim }}
         run: sh tests/free-space.sh prepare
       - name: Check encryption before building
@@ -56,6 +55,8 @@ jobs:
       - name: Clean Debian image and export
         if: inputs.mode == 'build'
         id: pack
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
         run: |
           set -eu
           python3 -u tests/capacity.py "$RUNNER_TEMP" free > "$RUNNER_TEMP/storage.log" &
@@ -99,11 +100,10 @@ jobs:
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    env:
-      RUNNER_ENVIRONMENT: ${{ runner.environment }}
     steps:
       - name: Fetch same revision
         env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
           RECLAIM: ${{ inputs.reclaim }}
         run: |
           set -eu
@@ -122,6 +122,7 @@ jobs:
         run: sh tests/protect.sh decrypt sealed/candidate.tar.gpg candidate.tar
       - name: Verify and boot without a hard disk
         env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
           EXPECTED: ${{ needs.build.outputs.digest }}
         run: |
           set -eu
