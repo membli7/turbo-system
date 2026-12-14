@@ -19,9 +19,9 @@ The owner authorized starting Phase 1 with Phase 0 still open. Initial checks us
 | 1.1 Build tools installed in VM | At `d809e47` in a disposable Debian 13.8 amd64 VM with 80 GiB free, refreshed apt metadata and checked candidates before installation. The installed versions below matched the candidates. | Passed. |
 | 1.2 Executable configuration | At `431e848`, Git records mode 100755 for auto/config. The configuration test matched the roadmap arguments and LF shebang. | Passed. |
 | 1.3 Desktop list | At `ddf94e3`, the six-name list passed pytest. Debian candidates were kde-plasma-desktop 5:162, sddm 0.21.0+git20250502.4fe234b-2, plasma-nm 4:6.3.4-2, konsole 4:25.04.2-1, dolphin 4:25.04.3-1+deb13u1 and firefox-esr 153.9.0esr-1~deb13u1. | Passed. |
-| 1.4 Clean ISO build | Clean clone of `d809e47`. Ran sudo lb clean, lb config and sudo lb build. The configuration selected iso-hybrid and grub-efi. Debian release signature validation passed. | Record the completed [build](build.md), filename, hash and manifest. |
-| 1.5 UEFI Plasma boot | Launch script prepared. Boot not tested. | Boot the verified ISO and capture the Plasma session and Konsole output. |
-| 1.6 Desktop package and CI | At `d809e47` built devdistro-desktop 0.1.0 all. ShellCheck and Lintian exited successfully. Pytest reported 8 passed. Piuparts reported “PASS: Installation and purging test.” and “PASS: All tests.” The [disposable CI guest](https://github.com/membli7/turbo-system/actions/runs/49264246660) passed. | Verify the installed version in the ISO and live session. |
+| 1.4 Clean ISO build | Clean clone of `d809e47`. Ran sudo lb clean, lb config and sudo lb build. The configuration selected iso-hybrid and grub-efi. Debian release signature validation passed. | Passed. See the image evidence below. |
+| 1.5 UEFI Plasma boot | Ran tests/boot.sh with KVM and OVMF. Opened the Plasma launcher and started Konsole. | Passed. |
+| 1.6 Desktop package and CI | At `d809e47` built devdistro-desktop 0.1.0 all. ShellCheck and Lintian exited successfully. Pytest reported 8 passed. Piuparts reported “PASS: Installation and purging test.” and “PASS: All tests.” The [disposable CI guest](https://github.com/membli7/turbo-system/actions/runs/49264246660) passed. | Passed. Both the extracted ISO and live session reported 0.1.0. |
 | 1.7 Design and test documentation | Reviewed [architecture](architecture.md) and [testing](testing.md) against the Phase 1 topics. Checked 28 local links in eight Markdown files, all seven task references and whitespace at `d809e47`. | Passed. |
 
 ### Debian VM preparation and packaging
@@ -42,3 +42,25 @@ shellcheck       0.10.0-1
 ```
 
 The SHA-256 of the VM-built `devdistro-desktop_0.1.0_all.deb` was `fe02a3750534c49a260281143190e6d7692d581288544b1b21ad2f83d016a838`.
+
+### Image and live session evidence
+
+**Phase 1 passed.** The [clean build](build.md) used deb.debian.org and security.debian.org. The local evidence directory is `artifacts/d809e47/`. Generated files are excluded from Git.
+
+- `live-image-amd64.hybrid.iso` measured 2,392,113,152 bytes. Its SHA-256 was `b27dd994cb32fc608bec7cba20a64811b322cbefbf7bec2ccb0823a6918b001c`. The exported copy passed `sha256sum -c artifacts/SHA256SUMS`.
+- `artifacts/manifest.tsv` lists 1,655 installed packages from the ISO's SquashFS dpkg database. The build ended with `devdistro-desktop install ok installed 0.1.0`. See `prepare.log`, `build.log` and `boot.log`.
+- The diskless QEMU guest used nested KVM, four vCPUs, 4096 MiB, no NIC, `/usr/share/OVMF/OVMF_CODE_4M.fd` and a temporary overlay on `/usr/share/OVMF/OVMF_VARS_4M.fd`. A headless wrapper added a local monitor and serial logging. Selected the standard amd64 live entry and opened Konsole via the Plasma launcher. Screenshots are `grub.png`, `launcher.png` and `acceptance.png`.
+
+Konsole reported the following results for the session, package version, component check and exit status.
+
+```text
+KDE
+devdistro-desktop  0.1.0
+kde-plasma-desktop 5:162
+sddm               0.21.0+git20250502.4fe234b-2
+plasma-nm          4:6.3.4-2
+konsole            4:25.04.2-1
+dolphin            4:25.04.3-1+deb13u1
+firefox-esr        153.9.0esr-1~deb13u1
+0
+```

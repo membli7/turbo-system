@@ -58,14 +58,14 @@ Use a disposable Debian 13 VM with at least 60 GB free. Run commands from a clea
     "${@}"
   ```
 - [x] 1.3 Add `config/package-lists/desktop.list.chroot`: `kde-plasma-desktop sddm plasma-nm konsole dolphin firefox-esr`
-- [ ] 1.4 Run `sudo lb clean && lb config && sudo lb build`. Record the actual ISO filename, checksum and package manifest.
-- [ ] 1.5 Boot the resulting image. Use the command below if nested KVM is available. Otherwise replace `-enable-kvm` with `-accel tcg` for a functional boot check. Exclude emulation from performance measurements.
+- [x] 1.4 Run `sudo lb clean && lb config && sudo lb build`. Record the actual ISO filename, checksum and package manifest.
+- [x] 1.5 Boot the resulting image. Use the command below if nested KVM is available. Otherwise replace `-enable-kvm` with `-accel tcg` for a functional boot check. Exclude emulation from performance measurements.
   ```sh
   qemu-system-x86_64 -enable-kvm -m 4096 -smp 4 \
     -bios /usr/share/ovmf/OVMF.fd -cdrom live-image-amd64.hybrid.iso
   ```
 
-- [ ] 1.6 Build a first version of `devdistro-desktop` under `packages/`, include the built package in the image and verify its installed version. Run package checks in a disposable CI VM on every package change. Record clean build instructions in `docs/build.md`.
+- [x] 1.6 Build a first version of `devdistro-desktop` under `packages/`, include the built package in the image and verify its installed version. Run package checks in a disposable CI VM on every package change. Record clean build instructions in `docs/build.md`.
 - [x] 1.7 Document the image build, package sources, installer, snapshot layout, setup app and privilege boundaries in `docs/architecture.md`. Define test fixtures, logs and required regression checks in `docs/testing.md`.
 
 **Gate** A clean clone builds an ISO with the expected package version, passes package checks and boots to Plasma.
