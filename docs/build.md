@@ -13,7 +13,7 @@ sh tests/prepare.sh --disposable-vm 2>&1 | tee ../prepare.log
 sh tests/build.sh --disposable-vm 2>&1 | tee ../build.log
 ```
 
-Preparation checks Debian, architecture, free space and apt candidates. It installs build tools only. The build runs `sudo lb clean`, `lb config`, package checks and `sudo lb build`. The package goes into `config/packages.chroot/` after configuration. The build expects exactly one ISO, hashes it, extracts the live filesystem with xorriso and reads its dpkg status with unsquashfs. The installed custom package version must equal the local binary version and every desktop component must be installed.
+Preparation checks Debian, architecture, free space and apt candidates. It installs build tools only. The build runs `sudo lb clean`, `lb config`, package checks and `sudo lb build`. It stages the checked deb in `config/local-debs/` for the chroot hook. The build expects exactly one ISO, hashes it, extracts the live filesystem with xorriso and reads its dpkg status with unsquashfs. The installed custom package version must equal the local binary version and every desktop component must be installed.
 
 Retain the ISO, both logs, the deb, `artifacts/revision`, `artifacts/SHA256SUMS` and `artifacts/manifest.tsv` together. Use a new clone for a retry. Do not commit generated files.
 

@@ -3,7 +3,7 @@ set -eu
 [ "${1:-}" = --disposable-vm ] || exit 1
 [ "$(id -u)" -ne 0 ] || exit 1
 src=packages/devdistro-desktop
-shellcheck auto/config tests/*.sh "$src/build.sh" "$src/devdistro-check-desktop"
+shellcheck auto/config tests/*.sh config/hooks/live/*.hook.chroot "$src/build.sh" "$src/devdistro-check-desktop"
 python3 -B -m pytest -p no:cacheprovider tests
 sh "$src/build.sh" artifacts
 set -- artifacts/devdistro-desktop_*_all.deb

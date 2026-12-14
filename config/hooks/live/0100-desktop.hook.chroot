@@ -1,0 +1,3 @@
+#!/bin/sh
+set -eu
+dpkg -i /live-build/config/local-debs/devdistro-desktop.deb

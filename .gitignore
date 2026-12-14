@@ -3,7 +3,7 @@ __pycache__/
 pytest-cache-files-*/
 .work/
 artifacts/
-config/packages.chroot/*.deb
+config/local-debs/*.deb
 /*.iso
 /*.iso.*
 /.cache/

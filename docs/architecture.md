@@ -2,7 +2,7 @@
 
 The [live-build configuration](../auto/config) targets trixie amd64 and produces a hybrid live ISO. UEFI is the supported boot path. Debian supplies the kernel, live system, KDE Plasma, SDDM, networking applet, terminal, file manager and Firefox ESR. The [desktop list](../config/package-lists/desktop.list.chroot) also supplies the profile checked by the local devdistro-desktop package.
 
-Use signed Debian archives with main, contrib and non-free-firmware. The local deb enters the image through live-build's packages.chroot directory. No third-party archive or distribution fork is required. Record the actual package versions and ISO checksum for each build because mirrors change.
+Use signed Debian archives with main, contrib and non-free-firmware. The [desktop hook](../config/hooks/live/0100-desktop.hook.chroot) installs the checked local deb with dpkg through live-build's temporary configuration mount. This avoids the unsigned file repository that live-build 1:20250505+deb13u1 automatically creates for packages.chroot. No third-party archive or distribution fork is required. Record the actual package versions and ISO checksum for each build because mirrors change.
 
 ## Privilege boundaries
 

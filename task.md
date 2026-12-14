@@ -40,10 +40,12 @@ A human runs this study and records anonymized findings with participants' conse
 
 ## Phase 1 — Build and packaging foundation (4–6 weeks)
 
+Phase 1 started by owner instruction on 2026-12-14. Phase 0 remains open. See the [build instructions](docs/build.md) and [verification record](docs/verification.md).
+
 Use a disposable Debian 13 VM with at least 60 GB free. Run commands from a clean checkout. Never pass physical disks through to the VM.
 
 - [ ] 1.1 Refresh apt metadata and check candidate versions with `apt-cache policy` before installing `live-build git qemu-system-x86 ovmf lintian piuparts shellcheck python3-pytest`.
-- [ ] 1.2 Add executable `auto/config` to the existing repository and preserve its executable bit in Git.
+- [x] 1.2 Add executable `auto/config` to the existing repository and preserve its executable bit in Git.
   ```sh
   #!/bin/sh
   set -eu
@@ -55,7 +57,7 @@ Use a disposable Debian 13 VM with at least 60 GB free. Run commands from a clea
     --debian-installer none \
     "${@}"
   ```
-- [ ] 1.3 Add `config/package-lists/desktop.list.chroot`: `kde-plasma-desktop sddm plasma-nm konsole dolphin firefox-esr`
+- [x] 1.3 Add `config/package-lists/desktop.list.chroot`: `kde-plasma-desktop sddm plasma-nm konsole dolphin firefox-esr`
 - [ ] 1.4 Run `sudo lb clean && lb config && sudo lb build`. Record the actual ISO filename, checksum and package manifest.
 - [ ] 1.5 Boot the resulting image. Use the command below if nested KVM is available. Otherwise replace `-enable-kvm` with `-accel tcg` for a functional boot check. Exclude emulation from performance measurements.
   ```sh
@@ -64,7 +66,7 @@ Use a disposable Debian 13 VM with at least 60 GB free. Run commands from a clea
   ```
 
 - [ ] 1.6 Build a first version of `devdistro-desktop` under `packages/`, include the built package in the image and verify its installed version. Run package checks in a disposable CI VM on every package change. Record clean build instructions in `docs/build.md`.
-- [ ] 1.7 Document the image build, package sources, installer, snapshot layout, setup app and privilege boundaries in `docs/architecture.md`. Define test fixtures, logs and required regression checks in `docs/testing.md`.
+- [x] 1.7 Document the image build, package sources, installer, snapshot layout, setup app and privilege boundaries in `docs/architecture.md`. Define test fixtures, logs and required regression checks in `docs/testing.md`.
 
 **Gate** A clean clone builds an ISO with the expected package version, passes package checks and boots to Plasma.
 

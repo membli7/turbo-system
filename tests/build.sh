@@ -11,8 +11,8 @@ git rev-parse HEAD > artifacts/revision
 sudo lb clean
 lb config
 sh tests/package.sh --disposable-vm
-mkdir -p config/packages.chroot
-cp artifacts/devdistro-desktop_*_all.deb config/packages.chroot/
+mkdir -p config/local-debs
+cp artifacts/devdistro-desktop_*_all.deb config/local-debs/devdistro-desktop.deb
 sudo lb build
 set -- ./*.iso
 [ "$#" = 1 ] && [ -s "$1" ] || exit 1
@@ -24,11 +24,11 @@ unsquashfs -cat artifacts/root.squashfs var/lib/dpkg/status > artifacts/dpkg/sta
 query() {
     dpkg-query --admindir="$PWD/artifacts/dpkg" -W "$@"
 }
-query -f='${binary:Package}\t${Version}\t${Status}\n' > artifacts/manifest.tsv
+query -f="\${binary:Package}\t\${Version}\t\${Status}\n" > artifacts/manifest.tsv
 while read -r package; do
-    [ "$(query -f='${Status}' "$package")" = "install ok installed" ] || exit 1
+    [ "$(query -f="\${Status}" "$package")" = "install ok installed" ] || exit 1
 done < config/package-lists/desktop.list.chroot
 version=$(dpkg-deb -f artifacts/devdistro-desktop_*_all.deb Version)
-actual=$(query -f='${Status} ${Version}' devdistro-desktop)
+actual=$(query -f="\${Status} \${Version}" devdistro-desktop)
 echo "devdistro-desktop $actual"
 [ "$actual" = "install ok installed $version" ]

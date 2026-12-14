@@ -61,3 +61,11 @@ def test_package(tmp_path: Path) -> None:
     subprocess.run(["dpkg-deb", "-x", deb, tmp_path / "payload"], check=True)
     profile = tmp_path / "payload/usr/share/devdistro/desktop.list"
     assert profile.read_bytes() == (ROOT / "config/package-lists/desktop.list.chroot").read_bytes()
+
+
+def test_local_package_install() -> None:
+    build = (ROOT / "tests/build.sh").read_text()
+    assert "config/packages.chroot" not in build
+    assert "config/local-debs/" in build
+    hook = ROOT / "config/hooks/live/0100-desktop.hook.chroot"
+    assert "dpkg -i /live-build/config/local-debs/devdistro-desktop.deb" in hook.read_text()
