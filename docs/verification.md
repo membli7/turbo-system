@@ -69,6 +69,16 @@ firefox-esr        153.9.0esr-1~deb13u1
 
 **Phase 1 recheck.** At `7c2d551` only documentation differed from the verified build. The exported ISO matched the recorded SHA-256. Reviewed the 1,655-entry manifest, passing package log and Plasma acceptance screenshot above. Phase 0 remains open.
 
+### Task 2.2 — Btrfs configuration trial
+
+**Open, 2026-12-14.** Expected the standard UEFI entry to configure Calamares automatically and the guided installer to mount four Btrfs subvolumes. Used the task 2.1 filesystem with rebuilt ISO content in a disposable Debian VM. No physical storage was attached.
+
+The first image with the configuration from `c33b686` reached Plasma but the medium hook lookup failed. Running the hook manually and selecting guided erase on an approved blank 38 GiB virtual disk produced four mounts on vda2. The roots were /@, /@home, /@log and /@snapshots for /, /home, /var/log and /.snapshots respectively. See local artifacts/phase2-2/diag.png, summary.png and subvolumes.png. The outer VM panicked during copying. This trial does not establish automatic setup or successful installation.
+
+For the correction matching `e3ff9a9`, Debian pytest reported 11 passed and ShellCheck succeeded. Ran lb config, binary_includes and binary_grub_cfg, then rebuilt the ISO with xorriso using the previous filesystem. Verified the generated GRUB hook URL and compared the three extracted installer files to source. The 2,409,168,896-byte ISO matched SHA-256 `25b13c03906c038e638362610027374ae7fe3189b46a28c8677379bfc53d6c77` before and after transfer. Launched direct KVM with OVMF, 4 vCPUs, 4096 MiB, no NIC and a fresh 38 GiB virtual disk. Firmware started the DVD. Further console access was blocked by workspace credit exhaustion during automatic approval review.
+
+**Next check.** Follow the [layout test](testing.md#calamares-layout) without manual intervention in hook loading. Confirm the [CI result](https://github.com/membli7/turbo-system/actions/runs/49319615936), last seen running. Clean full build, diskless boot of the correction, automatic layout and installed reboot were not tested.
+
 ### Task 2.1 — Calamares packages
 
 **Expected result.** Both [installer packages](../config/package-lists/installer.list.chroot) must be installed in the ISO and match the live Plasma session. This checks package inclusion only.
