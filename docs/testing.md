@@ -6,7 +6,7 @@ Use the [clean build procedure](build.md) with a fresh disposable trixie amd64 g
 | --- | --- | --- |
 | Build tools or scripts | Refresh signed apt metadata and run preparation in the guest | prepare.log shows every candidate and a successful install |
 | Package or profile | Run the package workflow in a new VM for each push | CI job URL, ShellCheck and pytest results, deb metadata, Lintian output and successful piuparts install, removal and purge |
-| Configuration or image content, including package changes | Build from a clean clone, then extract the ISO's dpkg database | build.log, revision, SHA256SUMS, manifest.tsv, all six desktop packages, both installer packages and matching devdistro-desktop version |
+| Configuration or image content, including package changes | Build from a clean clone, then extract the ISO's dpkg database | build.log, revision, SHA256SUMS, manifest.tsv, all six desktop packages, both installer packages, [five firmware packages](../config/package-lists/firmware.list.chroot) and matching devdistro-desktop version |
 | Any new ISO | Boot a diskless UEFI QEMU guest and open Konsole in Plasma | Hash, firmware paths, KVM or TCG, screenshot, session and package output from the boot procedure |
 | Task 2.2 | Boot the standard UEFI live entry and check the active Calamares configuration. With human approval, run the installer on a blank disposable virtual disk. | Record the disk identity, Btrfs summary and all four target mounts. Verify persistence after reboot during task 2.4. |
 

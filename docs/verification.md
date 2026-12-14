@@ -112,3 +112,15 @@ At 7ca71ab the manual workflow targets a proposed larger hosted runner. The GitH
 Passed on Windows with Python 3.14. The first test at 85c9eb9 failed because the tool was absent. At b8171b2 the [ten cases](../tests/test_iso.py) passed, including single file, exact boundary, missing, duplicate, reordered, extra and corrupted inputs and a wrong whole digest. Ran the [transfer commands](build.md#iso-transfer) with the d809e47 image, `artifacts/parts27` and `artifacts/rebuilt27.iso`. The 2,392,113,152-byte image produced two parts. Their SHA-256 values were `2490c2ec726c400129dab66780595d60fc48e8b353dfd3d78ba7b5687e8dacc5` and `0d67aa45c594343368c7ac69634076711aa8c840c555508f1118e2f10b25d148`. Both the join command and independent Get-FileHash returned the expected `b27dd994cb32fc608bec7cba20a64811b322cbefbf7bec2ccb0823a6918b001c`.
 
 At 7ca71ab Windows pytest reported 22 passed and one Debian packaging skip. WSL Ubuntu pytest reported 23 passed including packaging. ShellCheck 0.11.0 returned 0 with no findings for tests/*.sh, auto/config and the installer hook. These local checks do not establish a Debian image build.
+
+### Task 2.3 cloud guest follow-up
+
+The [7ca71ab run](https://github.com/membli7/turbo-system/actions/runs/49327642295) stopped at `Missing candidate for firmware-iwlwifi`. The stock Debian cloud guest exposed only main. The fix adds the Debian trixie non-free-firmware component with the Debian archive key in the disposable build guest when needed. An intermediate policy-order regression failed the Phase 1 test. The correction in [0c24212](https://github.com/membli7/turbo-system/actions/runs/49329834117) passed package CI.
+
+A separate Debian 13.8 KVM guest with 2 GiB RAM, two vCPUs and an 85 GiB virtual disk cloned 0c24212 from a Git bundle. After a cloud-init startup failure, resumed apt refresh and Git setup via the local VM console connection. The clean checkout ran prepare.sh and build.sh with the disposable VM flag. Confirmed all five trixie candidates at 20250410-2. ShellCheck and Lintian succeeded, pytest printed 24 passed and piuparts printed PASS: All tests. See local `artifacts/phase2-3/prepare.log` and `build-progress.log`. The separate WSL regression suite also passed 24 tests. A successful ISO build is still required.
+
+### Task 2.2 guided installation
+
+The live desktop did not respond to guided selection through the initial keyboard and pointer setup. Rebooted with a virtual USB tablet and used absolute pointer input. The standard entry required no manual hook. Calamares selected 300 MiB FAT32 EFI, 29,996 MiB Btrfs and 8,613 MiB swap on the approved empty 38 GiB target. During copying, `findmnt -t btrfs` showed /@, /@home, /@log and /@snapshots on vda2 with IDs 256 through 259, mounted under the installation root at the expected paths. See `artifacts/phase2-2/confirm22.png` and `mountok22.png`.
+
+**Task 2.2 passed for the corrected e3ff9a9 trial image.** This meets the [installer configuration check](testing.md#calamares-layout). The regression table assigns persistence after reboot to task 2.4. Repeat the check for each new ISO digest.

@@ -79,7 +79,7 @@ Use a disposable Debian 13 VM with at least 60 GB free. Run commands from a clea
 Phase 2 started by owner instruction on 2026-12-14 after [Phase 1 verification](docs/verification.md). Phase 0 remains open.
 
 - [x] 2.1 Add `calamares` and `calamares-settings-debian`.
-- [ ] 2.2 Configure Calamares for Btrfs with separate `@`, `@home`, `@log` and `@snapshots` subvolumes.
+- [x] 2.2 Configure Calamares for Btrfs with separate `@`, `@home`, `@log` and `@snapshots` subvolumes. See the [guided installation evidence](docs/verification.md#task-22-guided-installation).
 - [ ] 2.3 Add firmware packages for common Intel, AMD, Realtek and Atheros devices.
 - [ ] 2.4 Test empty-disk, LUKS, Secure Boot and combined LUKS/Secure Boot installs in disposable UEFI VMs. Verify the active security settings after reboot. Document partition sizes, encryption recovery, interrupted installation and insufficient-space handling. Verify the installer leaves unrelated disks unchanged. Write the installation guide from these trials and link it from the [README](README.md).
 - [ ] 2.5 Human only. After VM checks pass, confirm backups and target identity before each physical install. Test two spare laptops and Windows dual boot on a spare disk. Verify both operating systems boot. Record model, firmware, Wi-Fi, suspend, audio, display and GPU results in `docs/hardware.md`.
