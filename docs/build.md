@@ -39,13 +39,13 @@ In a fresh prepared guest, run `sh tests/package.sh --disposable-vm`. This runs 
 
 The [package workflow](../.github/workflows/package.yml) uses a GitHub-hosted Ubuntu runner to launch a disposable Debian 13 QEMU guest. The [launcher](../tests/ci-vm.sh) checks the pinned Debian image digest and passes a Git bundle on read-only media. The [guest](../tests/ci-guest.sh) clones the bundle, checks the package and prints the exact revision on success. The runner fails on timeout, a failed VM process or a missing success line. Review the job log for each package change. Refresh the dated image URL and SHA-512 together when updating the guest.
 
-## Phase 9 feasibility review, 2026-12-14
+## Hosted build and release feasibility review, 2026-12-14
 
 Keep the package workflow read-only. Its path filters now include live installer configuration. Reuse its revision check and VM launcher for the future image job. The [build script](../tests/build.sh) already writes the source revision, ISO checksum and package manifest. Keep these together with boot evidence for the same image.
 
-Two constraints affect task 9.1.
+Two constraints affect [tasks 2.6 and 2.7](../task.md).
 
 - [Standard GitHub-hosted Ubuntu runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) list 14 GB of storage. The build guest requires 60 GB free. A sparse virtual disk can report free space the runner cannot supply. Measure peak host usage including the guest overlay, image export and split files before selecting a runner. Check host capacity before starting the VM.
 - [GitHub Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) requires each asset to be smaller than 2 GiB. A local Python trial streamed the 2,408,841,216-byte task 2.1 ISO into numbered parts capped at 1,900 MiB. Parts 001 and 002 measured 1,992,294,400 and 416,546,816 bytes. Concatenating them in order reproduced the [recorded SHA-256](verification.md#task-21--calamares-packages).
 
-After Phase 8, test the reassembly tool with missing, duplicate, reordered and corrupted parts. Verify the detached signature over the checksum manifest using the approved key, verify each part and check the complete ISO before exposing the final filename. Keep publishing separate from building. Require human release approval for the exact digest. Hosted image builds, signing, publication and the offline-owner download trial remain untested.
+In task 2.7, test the reassembly tool with missing, duplicate, reordered and corrupted parts. In task 7.5, verify the detached signature over the checksum manifest using the approved key, verify each part and check the complete ISO before exposing the final filename. Keep publishing separate from building. Require human release approval for the exact digest. Hosted image builds, signing, publication and the offline-owner download trial remain untested.
