@@ -49,3 +49,21 @@ Two constraints affect [tasks 2.6 and 2.7](../task.md).
 - [GitHub Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) requires each asset to be smaller than 2 GiB. A local Python trial streamed the 2,408,841,216-byte task 2.1 ISO into numbered parts capped at 1,900 MiB. Parts 001 and 002 measured 1,992,294,400 and 416,546,816 bytes. Concatenating them in order reproduced the [recorded SHA-256](verification.md#task-21--calamares-packages).
 
 In task 2.7, test the reassembly tool with missing, duplicate, reordered and corrupted parts. In task 7.5, verify the detached signature over the checksum manifest using the approved key, verify each part and check the complete ISO before exposing the final filename. Keep publishing separate from building. Require human release approval for the exact digest. Hosted image builds, signing, publication and the offline-owner download trial remain untested.
+
+## Private image trial
+
+The [manual workflow](../.github/workflows/image.yml) requires a private repository and a GitHub-hosted x64 Ubuntu runner labelled `devdistro-large`. The label is proposed. Confirm capacity, access and cost before dispatching a selected ref. See [ADR 0001](adr/0001-private-artifacts.md). No release is created.
+
+The preflight reserves 85 GiB for the guest and allows 25 GiB for tools, seed, export and copies. This provisional threshold needs measurement. Record the highest sampled delta in storage.log, runner type and free bytes for each trial. Sampling every two seconds can miss short spikes. The guest builds from the selected Git bundle, then exports the ISO and manifest through a virtual serial port. A second runner reconstructs the download and checks the first job's digest before UEFI boot. Inspect the boot-review screenshots and repeat the interactive acceptance checks above. Screenshots alone cannot certify a working session. Retain evidence before the three-day expiry.
+
+## ISO transfer
+
+From the repository root, use a fresh parts directory and a new output filename on a filesystem supporting hard links.
+
+```sh
+python3 tests/iso.py split live-image-amd64.hybrid.iso parts
+python3 tests/iso.py join parts restored.iso
+sha256sum restored.iso
+```
+
+Keep only the generated files and SHA256SUMS in parts. The default maximum is 1,900 MiB per file. The final row covers the complete ISO. Compare the reconstructed digest with the independently recorded build digest. Checksums detect damage. Publisher authentication still requires the planned signature check.

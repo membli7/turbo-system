@@ -90,3 +90,25 @@ Retried the [build procedure](build.md) from a fresh clone of `a64ef14` with 66.
 **Image evidence.** Under `artifacts/phase2-1/`, see `prep-retry.log`, `retry21.log` and `retry21/artifacts/`. ShellCheck and Lintian succeeded, pytest reported 9 passed and piuparts reported `PASS: All tests.` The extracted manifest contains 1,678 rows, including `install ok installed` for calamares 3.3.14-1, calamares-settings-debian 13.0.13-1 and devdistro-desktop 0.1.0. The 2,408,841,216-byte `retry21/live-image-amd64.hybrid.iso` has SHA-256 `e8e512206d07594096c3e2a9571ae6ab8889142835e758ccea6a981ee480a812`.
 
 **Passed.** The exported ISO matched the SHA-256 above. Ran `tests/boot.sh --disposable-vm` with the Phase 1 diskless KVM and OVMF setup. Selected the standard live entry and opened Konsole from Plasma. The desktop showed Install Debian. The session reported KDE, calamares 3.3.14-1, calamares-settings-debian 13.0.13-1 and devdistro-desktop 0.1.0. All six desktop components were present and `devdistro-check-desktop` exited 0. See `boot.log`, `session.png`, `search.png` and `acceptance.png` under `artifacts/phase2-1/`. Installer launch, disk layout, installation and hardware behavior were not tested.
+
+### Task 2.2 automatic setup recheck
+
+On 2026-12-14 resumed the existing disposable KVM guest using the corrected e3ff9a9 image described above. Selected the normal UEFI live entry. No manual hook invocation. The kernel command line showed the expected file URL. The active partition configuration selected Btrfs only and mount.conf listed all four expected pairs. The sole installation target was a blank 38 GiB virtio disk. Calamares reached EFI partition selection. See local `artifacts/phase2-2/settings22.png`, `welcome22.png` and `choose22.png`. The previous [package run](https://github.com/membli7/turbo-system/actions/runs/49319615936) succeeded. Installed boot remains open.
+
+### Task 2.3 firmware
+
+At 412076b the [firmware profile](../config/package-lists/firmware.list.chroot) explicitly requires Intel Wi-Fi and graphics, AMD graphics, Realtek and Atheros firmware. Before adding it, ran apt-cache policy for every entry inside the above live guest. All five reported installed and candidate 20250410-2 from trixie/non-free-firmware. See `artifacts/phase2-2/candidates23.png` and the earlier task 2.1 manifest. The missing-profile test failed before implementation. Preparation now checks candidates and the ISO build requires installed status for each entry. Open until a clean build with the explicit list boots and its manifest passes. Actual device behavior is not tested.
+
+### Tasks 2.4 and 2.5 install and hardware gates
+
+At 7ca71ab the [VM matrix](install.md) still needs installed reboot evidence, failure handling and sentinel comparisons. No accepted trial covers LUKS or Secure Boot. Physical installations are blocked on the VM matrix and reserved for humans. The [hardware record](hardware.md) needs two laptop reports and spare-disk dual boot evidence. Hardware not tested.
+
+### Task 2.6 hosted transfer
+
+At 7ca71ab the manual workflow targets a proposed larger hosted runner. The GitHub repository API returned public for membli7/turbo-system. Owner acceptance covers private artifact transfers only. No image job was launched. A suitable private runner context, actual peak measurement, exported manifest and digest, independent download and boot review are outstanding. Follow the [private trial](build.md#private-image-trial). Hosted image build and boot not tested.
+
+### Task 2.7 ISO round trip
+
+Passed on Windows with Python 3.14. The first test at 85c9eb9 failed because the tool was absent. At b8171b2 the [ten cases](../tests/test_iso.py) passed, including single file, exact boundary, missing, duplicate, reordered, extra and corrupted inputs and a wrong whole digest. Ran the [transfer commands](build.md#iso-transfer) with the d809e47 image, `artifacts/parts27` and `artifacts/rebuilt27.iso`. The 2,392,113,152-byte image produced two parts. Their SHA-256 values were `2490c2ec726c400129dab66780595d60fc48e8b353dfd3d78ba7b5687e8dacc5` and `0d67aa45c594343368c7ac69634076711aa8c840c555508f1118e2f10b25d148`. Both the join command and independent Get-FileHash returned the expected `b27dd994cb32fc608bec7cba20a64811b322cbefbf7bec2ccb0823a6918b001c`.
+
+At 7ca71ab Windows pytest reported 22 passed and one Debian packaging skip. WSL Ubuntu pytest reported 23 passed including packaging. ShellCheck 0.11.0 returned 0 with no findings for tests/*.sh, auto/config and the installer hook. These local checks do not establish a Debian image build.
