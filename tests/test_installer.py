@@ -13,7 +13,8 @@ def test_live_btrfs_layout() -> None:
     import json
 
     live = Path(__file__).resolve().parents[1] / "config/includes.binary/live"
-    assert (live / "config.conf.d/installer.conf").read_text().strip() == "LIVE_HOOKS=medium"
+    config = (live.parents[2] / "auto/config").read_text()
+    assert "live-config.hooks=file:///run/live/medium/live/config-hooks/installer.sh" in config
     hook = (live / "config-hooks/installer.sh").read_text()
     assert "partition.conf" in hook and "mount.conf" in hook
     layout = live / "installer"
@@ -24,3 +25,10 @@ def test_live_btrfs_layout() -> None:
         for path, name in (("/", "/@"), ("/home", "/@home"),
                            ("/var/log", "/@log"), ("/.snapshots", "/@snapshots"))
     ]
+
+
+def test_image_checks_live_configuration() -> None:
+    root = Path(__file__).resolve().parents[1]
+    build = (root / "tests/build.sh").read_text()
+    assert "config/includes.binary/live" in build
+    assert 'cmp "$source" "artifacts/medium/$path"' in build

@@ -18,6 +18,12 @@ set -- ./*.iso
 [ "$#" = 1 ] && [ -s "$1" ] || exit 1
 sha256sum "$1" > artifacts/SHA256SUMS
 cat artifacts/SHA256SUMS
+for source in config/includes.binary/live/*/*; do
+    path=${source#config/includes.binary/}
+    mkdir -p "artifacts/medium/${path%/*}"
+    xorriso -osirrox on -indev "$1" -extract "/$path" "artifacts/medium/$path"
+    cmp "$source" "artifacts/medium/$path"
+done
 xorriso -osirrox on -indev "$1" -extract /live/filesystem.squashfs artifacts/root.squashfs
 mkdir artifacts/dpkg
 unsquashfs -cat artifacts/root.squashfs var/lib/dpkg/status > artifacts/dpkg/status
