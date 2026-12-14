@@ -1,0 +1,8 @@
+grub-efi
+grub-efi-amd64-signed
+shim-signed
+efibootmgr
+mokutil
+cryptsetup
+cryptsetup-initramfs
+keyutils

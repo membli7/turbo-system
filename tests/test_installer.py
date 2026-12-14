@@ -51,3 +51,16 @@ def test_main_only_cloud_guest() -> None:
     assert prepare.index("--disposable-vm") < prepare.index("trixie non-free-firmware")
     assert prepare.index("trixie non-free-firmware") < prepare.index("apt-get update")
     assert "signed-by=/usr/share/keyrings/debian-archive-keyring.gpg" in prepare
+
+
+def test_offline_installer() -> None:
+    root = Path(__file__).resolve().parents[1]
+    profile = "config/package-lists/offline.list.chroot"
+    assert (root / profile).read_text().splitlines() == [
+        "grub-efi", "grub-efi-amd64-signed", "shim-signed", "efibootmgr", "mokutil",
+        "cryptsetup", "cryptsetup-initramfs", "keyutils",
+    ]
+    for script in ("prepare.sh", "build.sh"):
+        assert profile in (root / "tests" / script).read_text()
+    hook = (root / "config/includes.binary/live/config-hooks/installer.sh").read_text()
+    assert "sources-media-unmount" in hook and "settings.conf" in hook

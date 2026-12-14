@@ -35,7 +35,7 @@ query() {
 }
 query -f="\${binary:Package}\t\${Version}\t\${Status}\n" > artifacts/manifest.tsv
 for list in config/package-lists/desktop.list.chroot config/package-lists/installer.list.chroot \
-    config/package-lists/firmware.list.chroot; do
+    config/package-lists/firmware.list.chroot config/package-lists/offline.list.chroot; do
     while read -r package; do
         [ "$(query -f="\${Status}" "$package")" = "install ok installed" ] || exit 1
     done < "$list"
