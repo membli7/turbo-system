@@ -22,7 +22,8 @@ check_candidate() {
 for name do
     check_candidate "$name"
 done
-for list in config/package-lists/desktop.list.chroot config/package-lists/installer.list.chroot; do
+for list in config/package-lists/desktop.list.chroot config/package-lists/installer.list.chroot \
+    config/package-lists/firmware.list.chroot; do
     while read -r name; do
         check_candidate "$name"
     done < "$list"

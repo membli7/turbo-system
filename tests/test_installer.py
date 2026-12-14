@@ -33,3 +33,14 @@ def test_image_checks_live_configuration() -> None:
     build = (root / "tests/build.sh").read_text()
     assert "config/includes.binary/live" in build
     assert 'cmp "$source" "artifacts/medium/$path"' in build
+
+
+def test_firmware_coverage() -> None:
+    root = Path(__file__).resolve().parents[1]
+    profile = "config/package-lists/firmware.list.chroot"
+    assert (root / profile).read_text().splitlines() == [
+        "firmware-iwlwifi", "firmware-intel-graphics", "firmware-amd-graphics",
+        "firmware-realtek", "firmware-atheros",
+    ]
+    for script in ("prepare.sh", "build.sh"):
+        assert profile in (root / "tests" / script).read_text()

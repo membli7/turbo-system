@@ -34,7 +34,8 @@ query() {
     dpkg-query --admindir="$PWD/artifacts/dpkg" -W "$@"
 }
 query -f="\${binary:Package}\t\${Version}\t\${Status}\n" > artifacts/manifest.tsv
-for list in config/package-lists/desktop.list.chroot config/package-lists/installer.list.chroot; do
+for list in config/package-lists/desktop.list.chroot config/package-lists/installer.list.chroot \
+    config/package-lists/firmware.list.chroot; do
     while read -r package; do
         [ "$(query -f="\${Status}" "$package")" = "install ok installed" ] || exit 1
     done < "$list"
