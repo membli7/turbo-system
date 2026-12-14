@@ -1,0 +1,10 @@
+Package: devdistro-desktop
+Version: 0.1.0
+Section: utils
+Priority: optional
+Architecture: all
+Maintainer: devdistro contributors <devdistro@example.invalid>
+Description: desktop profile and component check for devdistro
+ Provides the list of desktop components selected for the live image.
+ Run devdistro-check-desktop to display their installed versions and
+ identify missing components without changing the system.

@@ -1,0 +1,30 @@
+name: Debian package checks
+on:
+  push:
+    paths:
+      - 'packages/**'
+      - 'config/package-lists/**'
+      - 'auto/config'
+      - 'tests/**'
+      - '.github/workflows/package.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: [self-hosted, Linux, X64, disposable-trixie]
+    timeout-minutes: 120
+    steps:
+      - name: Fetch the triggering revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git init .
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" fetch --depth=1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - run: sh tests/prepare.sh --disposable-vm
+      - run: sh tests/package.sh --disposable-vm

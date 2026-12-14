@@ -1,0 +1,10 @@
+.TH DEVDISTRO-CHECK-DESKTOP 1 "December 2026" devdistro
+.SH NAME
+devdistro-check-desktop \- report installed desktop components
+.SH SYNOPSIS
+.B devdistro-check-desktop
+.SH DESCRIPTION
+Read /usr/share/devdistro/desktop.list and query the local dpkg database.
+Print the name and version of each installed component.
+.SH EXIT STATUS
+Exit with zero when all components are installed or one if any are missing.
