@@ -1,0 +1,6 @@
+[
+  {"mountPoint": "/", "subvolume": "/@"},
+  {"mountPoint": "/home", "subvolume": "/@home"},
+  {"mountPoint": "/var/log", "subvolume": "/@log"},
+  {"mountPoint": "/.snapshots", "subvolume": "/@snapshots"}
+]

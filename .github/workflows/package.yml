@@ -5,6 +5,7 @@ on:
       - 'packages/**'
       - 'config/package-lists/**'
       - 'config/hooks/**'
+      - 'config/includes.binary/**'
       - 'auto/config'
       - 'tests/**'
       - '.github/workflows/package.yml'
