@@ -71,6 +71,9 @@ Use a disposable Debian 13 VM with at least 60 GB free. Run commands from a clea
 **Gate** A clean clone builds an ISO with the expected package version, passes package checks and boots to Plasma.
 
 ## Phase 2 — Installer and hardware (5–8 weeks)
+
+Phase 2 started by owner instruction on 2026-12-14 after [Phase 1 verification](docs/verification.md). Phase 0 remains open.
+
 - [ ] 2.1 Add `calamares` and `calamares-settings-debian`.
 - [ ] 2.2 Configure Calamares for Btrfs with separate `@`, `@home`, `@log` and `@snapshots` subvolumes.
 - [ ] 2.3 Add firmware packages for common Intel, AMD, Realtek and Atheros devices.

@@ -1,10 +1,10 @@
-# Build the Phase 1 live image
+# Build the live image
 
 Use an isolated, disposable Debian 13 amd64 VM with at least 60 GB free on its Linux filesystem, network access to Debian, a graphical session for QEMU and a regular user with sudo. Use only disposable virtual storage. Never forward a physical disk. The guest needs Git, sudo and a configured Debian trixie mirror. For a minimal guest, check `apt-cache policy git sudo` after refreshing metadata before installing those prerequisites.
 
 ## Clean build
 
-Clone the revision containing the entire Phase 1 source. Run the following from the new checkout root with Bash. Write logs outside the checkout so the clean-tree check can detect stale output. Inspect the first command's output before continuing. It must print nothing.
+Clone the revision under test. Run the following from the new checkout root with Bash. Write logs outside the checkout so the clean-tree check can detect stale output. Inspect the first command's output before continuing. It must print nothing.
 
 ```bash
 set -eo pipefail
@@ -15,7 +15,7 @@ sh tests/build.sh --disposable-vm 2>&1 | tee ../build.log
 
 Preparation checks Debian, architecture, free space and apt candidates. It installs build tools only. The build runs `sudo lb clean`, `lb config`, package checks and `sudo lb build`. It stages the checked deb in `config/local-debs/` for the chroot hook. The build expects exactly one ISO, hashes it, extracts the live filesystem with xorriso and reads its dpkg status with unsquashfs. The installed custom package version must equal the local binary version and every desktop component must be installed.
 
-Retain the ISO, both logs, the deb, `artifacts/revision`, `artifacts/SHA256SUMS` and `artifacts/manifest.tsv` together. Use a new clone for a retry. Do not commit generated files.
+For task 2.1, preparation also checks both [installer packages](../config/package-lists/installer.list.chroot). The image check requires both to report `install ok installed` in the extracted database. Retain the ISO, both logs, the deb, `artifacts/revision`, `artifacts/SHA256SUMS` and `artifacts/manifest.tsv` together. Use a new clone for a retry. Do not commit generated files.
 
 ## Boot and acceptance
 
@@ -28,9 +28,10 @@ echo "$XDG_CURRENT_DESKTOP"
 dpkg-query -W devdistro-desktop
 devdistro-check-desktop
 echo "$?"
+dpkg-query -W calamares calamares-settings-debian
 ```
 
-Expect KDE, the built version, six installed components and exit code zero. Save a screenshot and the console output with the ISO hash in the [verification record](verification.md). A boot menu alone fails acceptance.
+Expect KDE, the built version, six installed components and exit code zero. Compare both installer versions with the ISO manifest. Save a screenshot and the console output with the ISO hash in the [verification record](verification.md). A boot menu alone fails acceptance.
 
 ## Package checks alone
 

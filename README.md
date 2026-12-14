@@ -2,7 +2,7 @@
 
 devdistro is the working name for a Debian 13 developer desktop with KDE Plasma and a Calamares installer. It targets x86-64 computers with UEFI firmware.
 
-**Status — Phase 1 verified on 2026-12-14.** The live-build configuration, KDE package list and first desktop package are available. The [verification record](docs/verification.md) tracks the clean build and UEFI boot gate. The installer is planned for Phase 2. The project licence is undecided.
+**Phase 2 is underway.** Phase 1 passed the [clean build and UEFI boot checks](docs/verification.md) on 2026-12-14. Task 2.1 adds Calamares and Debian's installer settings to the live image. Installation and hardware trials remain open. The project licence is undecided.
 
 ## First beta goals
 
