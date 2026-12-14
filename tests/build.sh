@@ -1,0 +1,34 @@
+#!/bin/sh
+set -eu
+[ "${1:-}" = --disposable-vm ] || exit 1
+[ "$(id -u)" -ne 0 ] || exit 1
+[ -z "$(git status --porcelain --ignored)" ] || {
+    echo "Use a fresh clean clone, including no ignored outputs" >&2
+    exit 1
+}
+mkdir artifacts
+git rev-parse HEAD > artifacts/revision
+sudo lb clean
+lb config
+sh tests/package.sh --disposable-vm
+mkdir -p config/packages.chroot
+cp artifacts/devdistro-desktop_*_all.deb config/packages.chroot/
+sudo lb build
+set -- ./*.iso
+[ "$#" = 1 ] && [ -s "$1" ] || exit 1
+sha256sum "$1" > artifacts/SHA256SUMS
+cat artifacts/SHA256SUMS
+xorriso -osirrox on -indev "$1" -extract /live/filesystem.squashfs artifacts/root.squashfs
+mkdir artifacts/dpkg
+unsquashfs -cat artifacts/root.squashfs var/lib/dpkg/status > artifacts/dpkg/status
+query() {
+    dpkg-query --admindir="$PWD/artifacts/dpkg" -W "$@"
+}
+query -f='${binary:Package}\t${Version}\t${Status}\n' > artifacts/manifest.tsv
+while read -r package; do
+    [ "$(query -f='${Status}' "$package")" = "install ok installed" ] || exit 1
+done < config/package-lists/desktop.list.chroot
+version=$(dpkg-deb -f artifacts/devdistro-desktop_*_all.deb Version)
+actual=$(query -f='${Status} ${Version}' devdistro-desktop)
+echo "devdistro-desktop $actual"
+[ "$actual" = "install ok installed $version" ]

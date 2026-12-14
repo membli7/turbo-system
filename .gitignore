@@ -1,0 +1,13 @@
+__pycache__/
+.pytest_cache/
+pytest-cache-files-*/
+.work/
+artifacts/
+config/packages.chroot/*.deb
+/*.iso
+/*.iso.*
+/.cache/
+/cache/
+/chroot/
+/binary/
+/.build/

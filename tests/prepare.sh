@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+export LC_ALL=C
+. /etc/os-release
+[ "$ID" = debian ] && [ "$VERSION_ID" = 13 ] && [ "$(dpkg --print-architecture)" = amd64 ] || exit 1
+[ "${1:-}" = --disposable-vm ] || exit 1
+[ "$(df -B1 --output=avail . | tail -1)" -ge 60000000000 ] || exit 1
+
+set -- live-build git qemu-system-x86 ovmf lintian piuparts shellcheck python3-pytest squashfs-tools
+sudo apt-get update --error-on=any
+for package do
+    policy=$(apt-cache policy "$package")
+    printf '%s\n' "$policy"
+    candidate=$(printf '%s\n' "$policy" | awk '/Candidate:/ {print $2}')
+    case "$candidate" in
+        ''|'(none)') echo "Missing candidate for $package" >&2; exit 1 ;;
+    esac
+done
+sudo apt-get install -y --no-install-recommends "$@"
