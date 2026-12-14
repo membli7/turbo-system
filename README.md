@@ -16,6 +16,6 @@ devdistro is the working name for a Debian 13 developer desktop with KDE Plasma 
 2. Follow the [contributor and agent rules](AGENTS.md) before making changes. Only human testers perform physical installs.
 3. Follow the [build instructions](docs/build.md) in a disposable Debian 13 VM with at least 60 GB free. Review the [architecture](docs/architecture.md) and [regression checks](docs/testing.md). The project owner authorized Phase 1 while the Phase 0 study remains open.
 
-Phase 2 testers can follow the [VM installation checklist](docs/install.md) and review the [human hardware record](docs/hardware.md). The installation guide awaits successful trials.
+Phase 2 testers can review the [free hosted build and second-laptop recovery procedure](docs/free-build.md), follow the [VM installation checklist](docs/install.md) and review the [human hardware record](docs/hardware.md). The installation guide awaits successful trials.
 
 Keep interview notes anonymous. Report blocked work with the task number, failed check and evidence needed to resume.

@@ -1,0 +1,134 @@
+name: Free ISO build
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Measure space or build an encrypted ISO
+        type: choice
+        required: true
+        default: capacity
+        options:
+          - capacity
+          - build
+      reclaim:
+        description: Remove unused SDKs only on this disposable hosted runner
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: free-devdistro
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event.repository.visibility == 'public' && github.ref == 'refs/heads/main' && github.repository == 'membli7/turbo-system'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 310
+    env:
+      RUNNER_ENVIRONMENT: ${{ runner.environment }}
+    outputs:
+      digest: ${{ steps.pack.outputs.digest }}
+    steps:
+      - name: Fetch selected public revision
+        run: |
+          set -eu
+          git init .
+          git fetch --no-tags "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Measure free runner space
+        env:
+          RECLAIM: ${{ inputs.reclaim }}
+        run: sh tests/free-space.sh prepare
+      - name: Check encryption before building
+        if: inputs.mode == 'build'
+        env:
+          ISO_PASSPHRASE: ${{ secrets.ISO_PASSPHRASE }}
+        run: |
+          set -eu
+          sh tests/protect.sh encrypt README.md "$RUNNER_TEMP/probe.gpg"
+          printf '%s\n' "$ISO_PASSPHRASE" | gpg --batch --no-symkey-cache --pinentry-mode loopback \
+            --passphrase-fd 0 --output "$RUNNER_TEMP/probe.md" --decrypt "$RUNNER_TEMP/probe.gpg"
+          cmp README.md "$RUNNER_TEMP/probe.md"
+      - name: Clean Debian image and export
+        if: inputs.mode == 'build'
+        id: pack
+        run: |
+          set -eu
+          python3 -u tests/capacity.py "$RUNNER_TEMP" free > "$RUNNER_TEMP/storage.log" &
+          monitor=$!
+          trap 'kill "$monitor" || true' EXIT
+          sh tests/ci-vm.sh free
+          dir=$(cat "$RUNNER_TEMP/devdistro-root")
+          mkdir "$RUNNER_TEMP/exported"
+          cd "$RUNNER_TEMP/exported"
+          tar -xf "$dir/export.tar" --no-same-owner
+          test "$(cat artifacts/revision)" = "$GITHUB_SHA"
+          test -s artifacts/manifest.tsv
+          iso=live-image-amd64.hybrid.iso
+          sha256sum -c artifacts/SHA256SUMS
+          digest=$(sha256sum "$iso" | cut -d' ' -f1)
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          printf 'ISO SHA-256 `%s` for `%s`\n' "$digest" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          python3 "$GITHUB_WORKSPACE/tests/iso.py" split "$iso" parts
+          sleep 3
+          tail -1 "$RUNNER_TEMP/storage.log" >> "$GITHUB_STEP_SUMMARY"
+          cp "$RUNNER_TEMP/storage.log" "$dir/report.log" artifacts/
+          tar -cf "$RUNNER_TEMP/candidate.tar" parts artifacts
+      - name: Encrypt before transfer
+        if: inputs.mode == 'build'
+        env:
+          ISO_PASSPHRASE: ${{ secrets.ISO_PASSPHRASE }}
+        run: |
+          mkdir sealed
+          sh tests/protect.sh encrypt "$RUNNER_TEMP/candidate.tar" sealed/candidate.tar.gpg
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: inputs.mode == 'build'
+        with:
+          name: encrypted-iso
+          path: sealed/candidate.tar.gpg
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+
+  boot:
+    if: inputs.mode == 'build'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      RUNNER_ENVIRONMENT: ${{ runner.environment }}
+    steps:
+      - name: Fetch same revision
+        env:
+          RECLAIM: ${{ inputs.reclaim }}
+        run: |
+          set -eu
+          git init .
+          git fetch --no-tags "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          sh tests/free-space.sh boot
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: encrypted-iso
+          path: sealed
+      - name: Decrypt the downloaded bundle
+        env:
+          ISO_PASSPHRASE: ${{ secrets.ISO_PASSPHRASE }}
+        run: sh tests/protect.sh decrypt sealed/candidate.tar.gpg candidate.tar
+      - name: Verify and boot without a hard disk
+        env:
+          EXPECTED: ${{ needs.build.outputs.digest }}
+        run: |
+          set -eu
+          tar -xf candidate.tar --no-same-owner parts artifacts
+          test "$(cat artifacts/revision)" = "$GITHUB_SHA"
+          iso=live-image-amd64.hybrid.iso
+          python3 tests/iso.py join parts "$iso"
+          echo "$EXPECTED  $iso" | sha256sum -c -
+          sh tests/hosted-boot.sh
+          echo "Reconstructed digest verified. UEFI frames captured. Interactive acceptance remains open." >> "$GITHUB_STEP_SUMMARY"
