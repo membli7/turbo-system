@@ -69,3 +69,14 @@ def test_local_package_install() -> None:
     assert "config/local-debs/" in build
     hook = ROOT / "config/hooks/live/0100-desktop.hook.chroot"
     assert "dpkg -i /live-build/config/local-debs/devdistro-desktop.deb" in hook.read_text()
+
+
+def test_package_ci() -> None:
+    workflow = (ROOT / ".github/workflows/package.yml").read_text()
+    assert "'packages/**'" in workflow and "'config/hooks/**'" in workflow
+    assert "ubuntu-24.04" in workflow and "sh tests/ci-vm.sh" in workflow
+    launcher = (ROOT / "tests/ci-vm.sh").read_text()
+    assert launcher.index("sha512sum -c") < launcher.index("qemu-img create")
+    assert "grep -Fx" in launcher
+    guest = (ROOT / "tests/ci-guest.sh").read_text()
+    assert guest.index("sh tests/package.sh") < guest.index("PACKAGE_CHECKS_PASSED")

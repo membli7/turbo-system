@@ -4,6 +4,7 @@ on:
     paths:
       - 'packages/**'
       - 'config/package-lists/**'
+      - 'config/hooks/**'
       - 'auto/config'
       - 'tests/**'
       - '.github/workflows/package.yml'
@@ -14,7 +15,7 @@ permissions:
 
 jobs:
   package:
-    runs-on: [self-hosted, Linux, X64, disposable-trixie]
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - name: Fetch the triggering revision
@@ -24,7 +25,8 @@ jobs:
           set -eu
           git init .
           auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
-          git -c "http.extraheader=AUTHORIZATION: basic $auth" fetch --depth=1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" fetch --no-tags "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
           git checkout --detach FETCH_HEAD
-      - run: sh tests/prepare.sh --disposable-vm
-      - run: sh tests/package.sh --disposable-vm
+      - run: sh tests/ci-vm.sh
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
