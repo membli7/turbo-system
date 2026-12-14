@@ -12,7 +12,7 @@ devdistro is the working name for a Debian 13 developer desktop with KDE Plasma 
 
 ## Getting started
 
-1. Read the [roadmap](task.md) for the proposed hardware baseline, validation study and release criteria. Phase 0 is open.
+1. Read the [roadmap](task.md) for the proposed hardware baseline, validation study and release criteria. Start Phase 0 with the [Parrot Home development log](docs/parrot-home.md) and record evidence in the [verification record](docs/verification.md).
 2. Follow the [contributor and agent rules](AGENTS.md) before making changes. Only human testers perform physical installs.
 3. Once the study passes, follow Phase 1 in the roadmap to build and boot the first ISO in a disposable Debian 13 VM with at least 60 GB free.
 
