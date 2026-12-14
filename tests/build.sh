@@ -18,6 +18,9 @@ set -- ./*.iso
 [ "$#" = 1 ] && [ -s "$1" ] || exit 1
 sha256sum "$1" > artifacts/SHA256SUMS
 cat artifacts/SHA256SUMS
+xorriso -osirrox on -indev "$1" -extract /boot/grub/grub.cfg artifacts/grub.cfg
+grep -E '^[[:space:]]*linux[[:space:]].*quiet splash ' artifacts/grub.cfg |
+    grep -F 'live-config.hooks=file:///run/live/medium/live/config-hooks/installer.sh'
 for source in config/includes.binary/live/*/*; do
     path=${source#config/includes.binary/}
     mkdir -p "artifacts/medium/${path%/*}"

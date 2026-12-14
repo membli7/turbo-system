@@ -14,7 +14,8 @@ def test_live_btrfs_layout() -> None:
 
     live = Path(__file__).resolve().parents[1] / "config/includes.binary/live"
     config = (live.parents[2] / "auto/config").read_text()
-    assert "live-config.hooks=file:///run/live/medium/live/config-hooks/installer.sh" in config
+    # trixie's binary_grub_cfg collapses each pair of slashes once.
+    assert "live-config.hooks=file:///run/live/medium/live/config-hooks/installer.sh" in config.replace("//", "/")
     hook = (live / "config-hooks/installer.sh").read_text()
     assert "partition.conf" in hook and "mount.conf" in hook
     layout = live / "installer"

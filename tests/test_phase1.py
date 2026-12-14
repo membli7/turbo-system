@@ -21,7 +21,7 @@ def test_config() -> None:
         "--architectures", "amd64", "--binary-images", "iso-hybrid",
         "--archive-areas", "main contrib non-free-firmware",
         "--debian-installer", "none", "--bootappend-live",
-        "boot=live components quiet splash live-config.hooks=file:///run/live/medium/live/config-hooks/installer.sh",
+        "boot=live components quiet splash live-config.hooks=file://///run/live/medium/live/config-hooks/installer.sh",
         "${@}",
     ]
     mode = subprocess.check_output(["git", "ls-files", "-s", "auto/config"], cwd=ROOT)
