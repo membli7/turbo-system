@@ -64,3 +64,19 @@ dolphin            4:25.04.3-1+deb13u1
 firefox-esr        153.9.0esr-1~deb13u1
 0
 ```
+
+## Phase 2 — 2026-12-14
+
+**Phase 1 recheck.** At `7c2d551` only documentation differed from the verified build. The exported ISO matched the recorded SHA-256. Reviewed the 1,655-entry manifest, passing package log and Plasma acceptance screenshot above. Phase 0 remains open.
+
+### Task 2.1 — Calamares packages
+
+**Expected result.** Both [installer packages](../config/package-lists/installer.list.chroot) must be installed in the ISO and match the live Plasma session. This checks package inclusion only.
+
+**Procedure.** Reused the disposable Debian 13.8 amd64 build VM described above. The new test first failed with a missing installer list. After an apt refresh, `apt-cache policy` returned trixie candidates 3.3.14-1 and 13.0.13-1 respectively. A preliminary snapshot (`0d1af35`) configured both packages but failed when firmware-b43legacy-installer resolved only an unreachable IPv6 address. See `artifacts/phase2-1/image21.log`.
+
+Retried the [build procedure](build.md) from a fresh clone of `a64ef14` with 66.9 GB free. Reused Debian package downloads after the clean-tree check. Verified the firmware download over IPv4 against the Debian package's SHA-512, temporarily mapped downloads.openwrt.org to its resolved IPv4 address in the build VM and removed the entry before boot. The package logged `wl_apsta-3.130.20.0.o: OK`. Two transient apt InRelease fetch warnings occurred during assembly. Subsequent archive refreshes succeeded.
+
+**Image evidence.** Under `artifacts/phase2-1/`, see `prep-retry.log`, `retry21.log` and `retry21/artifacts/`. ShellCheck and Lintian succeeded, pytest reported 9 passed and piuparts reported `PASS: All tests.` The extracted manifest contains 1,678 rows, including `install ok installed` for calamares 3.3.14-1, calamares-settings-debian 13.0.13-1 and devdistro-desktop 0.1.0. The 2,408,841,216-byte `retry21/live-image-amd64.hybrid.iso` has SHA-256 `e8e512206d07594096c3e2a9571ae6ab8889142835e758ccea6a981ee480a812`.
+
+**Passed.** The exported ISO matched the SHA-256 above. Ran `tests/boot.sh --disposable-vm` with the Phase 1 diskless KVM and OVMF setup. Selected the standard live entry and opened Konsole from Plasma. The desktop showed Install Debian. The session reported KDE, calamares 3.3.14-1, calamares-settings-debian 13.0.13-1 and devdistro-desktop 0.1.0. All six desktop components were present and `devdistro-check-desktop` exited 0. See `boot.log`, `session.png`, `search.png` and `acceptance.png` under `artifacts/phase2-1/`. Installer launch, disk layout, installation and hardware behavior were not tested.
