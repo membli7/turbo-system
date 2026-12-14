@@ -25,9 +25,11 @@ query() {
     dpkg-query --admindir="$PWD/artifacts/dpkg" -W "$@"
 }
 query -f="\${binary:Package}\t\${Version}\t\${Status}\n" > artifacts/manifest.tsv
-while read -r package; do
-    [ "$(query -f="\${Status}" "$package")" = "install ok installed" ] || exit 1
-done < config/package-lists/desktop.list.chroot
+for list in config/package-lists/desktop.list.chroot config/package-lists/installer.list.chroot; do
+    while read -r package; do
+        [ "$(query -f="\${Status}" "$package")" = "install ok installed" ] || exit 1
+    done < "$list"
+done
 version=$(dpkg-deb -f artifacts/devdistro-desktop_*_all.deb Version)
 actual=$(query -f="\${Status} \${Version}" devdistro-desktop)
 echo "devdistro-desktop $actual"

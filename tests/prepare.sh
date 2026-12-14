@@ -22,7 +22,9 @@ check_candidate() {
 for name do
     check_candidate "$name"
 done
-while read -r name; do
-    check_candidate "$name"
-done < config/package-lists/desktop.list.chroot
+for list in config/package-lists/desktop.list.chroot config/package-lists/installer.list.chroot; do
+    while read -r name; do
+        check_candidate "$name"
+    done < "$list"
+done
 sudo apt-get install -y --no-install-recommends "$@"
