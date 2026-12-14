@@ -17,3 +17,7 @@ Private repository readers can download the image during retention. Runner and s
 ## Reversal
 
 Disable the image workflow and resume offline checks with the local verification procedure. The separate package workflow needs neither action.
+
+## Amendment on 2026-12-14 for task 2.6
+
+The owner approved the same pinned actions in the [free workflow](../../.github/workflows/free.yml) on the public repository strictly for encrypted artifacts. Only the ciphertext may be uploaded. Use GnuPG on the hosted Ubuntu image, a dedicated random repository secret and one-day retention. A reader can retain the ciphertext indefinitely. Repository maintainers must trust everyone who can edit workflows with access to the secret. Verify decryption, reconstruction and an independent ISO digest on a different runner. Disable the workflow and retire the dedicated secret if the transfer is no longer needed. No release, paid capacity or signing-key changes are authorized.
