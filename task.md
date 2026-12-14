@@ -44,7 +44,7 @@ Phase 1 started by owner instruction on 2026-12-14. Phase 0 remains open. See th
 
 Use a disposable Debian 13 VM with at least 60 GB free. Run commands from a clean checkout. Never pass physical disks through to the VM.
 
-- [ ] 1.1 Refresh apt metadata and check candidate versions with `apt-cache policy` before installing `live-build git qemu-system-x86 ovmf lintian piuparts shellcheck python3-pytest`.
+- [x] 1.1 Refresh apt metadata and check candidate versions with `apt-cache policy` before installing `live-build git qemu-system-x86 ovmf lintian piuparts shellcheck python3-pytest`.
 - [x] 1.2 Add executable `auto/config` to the existing repository and preserve its executable bit in Git.
   ```sh
   #!/bin/sh
