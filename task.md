@@ -138,3 +138,9 @@ Phase 2 started by owner instruction on 2026-12-14 after [Phase 1 verification](
 - [ ] 8.4 Obtain explicit release approval, then have the human release owner distribute the verified beta to consenting Phase 0 testers. Record the release date and tester count.
 
 **Gate after four weeks** If fewer than 3 testers still use it, find out why before adding any feature.
+
+## Phase 9 — Share the OS through one GitHub repository
+
+- [ ] 9.1 After Phase 8 passes, automate ISO builds and checks from a tagged source revision on GitHub-hosted Actions runners. Keep source, build configuration, tests and guides in the repository. After explicit human release approval, publish the verified ISO, SHA-256 checksums, detached signature and licence list through GitHub Releases. If the ISO exceeds the per-file limit, split it into numbered parts and provide a script that automatically reassembles and verifies the ISO. Link the release, verification steps and installation guide from the README.
+
+**Gate** Starting with only the repository link and the owner's laptop offline, a tester can download the release, reconstruct the ISO if needed, verify its checksum and signature, and boot and install it in a disposable UEFI VM without building it locally. Record the Actions run, source tag, release link and test results in [the verification record](docs/verification.md).
