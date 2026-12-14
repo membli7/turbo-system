@@ -10,7 +10,7 @@ export LC_ALL=C
 set -- live-build git qemu-system-x86 ovmf lintian piuparts shellcheck python3-pytest \
     squashfs-tools xorriso qemu-system-gui rsync wget xz-utils apt-utils file bzip2 ca-certificates
 # Debian cloud images can expose only main. Use Debian's own archive key.
-if ! apt-cache policy | grep -q 'c=non-free-firmware,'; then
+if ! apt-get indextargets | grep -qx 'Component: non-free-firmware'; then
     echo 'deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] https://deb.debian.org/debian trixie non-free-firmware' |
         sudo tee /etc/apt/sources.list.d/devdistro-firmware.list >/dev/null
 fi
