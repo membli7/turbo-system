@@ -44,3 +44,10 @@ def test_firmware_coverage() -> None:
     ]
     for script in ("prepare.sh", "build.sh"):
         assert profile in (root / "tests" / script).read_text()
+
+
+def test_main_only_cloud_guest() -> None:
+    prepare = (Path(__file__).resolve().parents[1] / "tests/prepare.sh").read_text()
+    assert prepare.index("--disposable-vm") < prepare.index("trixie non-free-firmware")
+    assert prepare.index("trixie non-free-firmware") < prepare.index("apt-get update")
+    assert "signed-by=/usr/share/keyrings/debian-archive-keyring.gpg" in prepare
